@@ -20,12 +20,13 @@ Re-running `install.sh` is safe — it skips anything already installed and won'
 
 - **zsh** as the shell, installed via the system package manager on Linux (apt/dnf/pacman/zypper/apk) and set as the default shell (macOS ships with zsh already).
 - **oh-my-zsh**, installed unattended, with the `pure` theme and these plugins: `git`, `gh`, `z`, `colored-man-pages`, `command-not-found`, `zsh-autosuggestions`, `zsh-syntax-highlighting`.
-- **On macOS**: Homebrew (if missing), `1password-cli` (`personal`/`work`), the `claude-code` cask, `git-recent`, and, for `personal`, `influxdb-cli`, `paperless-ngx-cli` and `unifly` (see below).
+- **On macOS**: Homebrew (if missing), `1password-cli` (`personal`/`work`), the `claude-code` cask, `git-recent`, `bash`, and, for `personal`, `influxdb-cli`, `paperless-ngx-cli` and `unifly` (see below).
 - **direnv**, installed via Homebrew on macOS or the system package manager on Linux, and hooked into `~/.zshrc`.
 - **gh** (GitHub CLI), installed via Homebrew on macOS or the system package manager on Linux, except under `personal-headless` where it's skipped. On apt systems it adds GitHub's own apt repo first, since Ubuntu/Debian only ship `gh` in newer releases — that repo covers `arm64`/`armhf`, so Raspberry Pi works.
 - **jq**, installed via Homebrew on macOS or the system package manager on Linux. Used to merge the Claude Code settings below.
 - **`~/.zshrc`**: history settings, `EDITOR`/`VISUAL`/`LANG`, `PATH` additions (`~/.bin`, `~/.local/bin`), aliases (`ll`, `la`, `..`, `...`, `grep`, `gs`, `gd`, `gco`, `gc`), and the `direnv` shell hook.
 - **OS-specific zsh config** under `~/.zshrc-config/`, sourced automatically from `~/.zshrc` (e.g. `zshrc.darwin` becomes `~/.zshrc-config/darwin.zsh`, adding Homebrew's shellenv and Mac-only aliases like `flushdns`, `showfiles`, `hidefiles`, `vsc`).
+- **bash for Claude Code** (macOS): Claude writes bash far more reliably than zsh, so `claude-settings.json` sets `CLAUDE_CODE_SHELL` to Homebrew's bash, not macOS's `/bin/bash`, which is 3.2. Your interactive shell stays zsh. `~/.bashrc` gives bash the same environment as `~/.zshrc` (Homebrew, `EDITOR`/`VISUAL`/`LANG`, `~/.bin`, `~/.local/bin`) but no aliases, since Claude Code expands them in its commands. `~/.bash_profile` sources it, and untracked overrides go in `~/.bashrc.local`. An existing `~/.bashrc` or `~/.bash_profile` that isn't this repo's is moved to `.bak`. On Linux that path doesn't exist, and Claude Code falls back to the login shell.
 - **Git aliases**: `co` (checkout), `lg` (pretty log graph).
 - **Git & SSH identity**: `--env` is required and must be `work`, `personal`, or `personal-headless`:
   - `work`: sets `user.name` to "Gabriel Revells", prompts for work email, work org, and signing key (if not already set), sets up interactive 1Password commit signing (`op-ssh-sign`) and URL rewriting for the work org.

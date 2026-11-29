@@ -97,6 +97,21 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   mkdir -p "$ZSHRC_CONFIG_DIR"
   info "Copying zshrc.darwin to $ZSHRC_CONFIG_DIR/darwin.zsh"
   cp "$SCRIPT_DIR/zshrc.darwin" "$ZSHRC_CONFIG_DIR/darwin.zsh"
+
+  for rc in bashrc bash_profile; do
+    src="$SCRIPT_DIR/$rc"
+    dest="$HOME/.$rc"
+    if [[ -e "$dest" && "$(head -n 1 "$dest")" != "$(head -n 1 "$src")" ]]; then
+      if [[ -e "$dest.bak" ]]; then
+        warn "~/.$rc isn't this repo's and ~/.$rc.bak already exists, leaving ~/.$rc alone. Move one of them aside and re-run."
+        continue
+      fi
+      warn "~/.$rc isn't this repo's, moving it to ~/.$rc.bak"
+      mv "$dest" "$dest.bak"
+    fi
+    info "Copying $rc to $dest"
+    cp "$src" "$dest"
+  done
 fi
 
 # ---------------------------------------------------------------------------

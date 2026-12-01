@@ -3,6 +3,9 @@
     "commit": "",
     "pr": ""
   },
+  "env": {
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
+  },
   "theme": "custom:claude-theme-satellite",
   "statusLine": {
     "type": "command",

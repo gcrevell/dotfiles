@@ -60,6 +60,13 @@ else
   brew install gh
 fi
 
+if brew list bash &>/dev/null; then
+  info "bash already installed, skipping"
+else
+  info "Installing bash..."
+  brew install bash
+fi
+
 if brew list tea &>/dev/null; then
   info "tea already installed, skipping"
 else

@@ -4,7 +4,8 @@
     "pr": ""
   },
   "env": {
-    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash",
+    "BASH_ENV": "$HOME/.secrets.env"
   },
   "theme": "custom:claude-theme-satellite",
   "statusLine": {

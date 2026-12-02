@@ -14,6 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_ZSHRC="$SCRIPT_DIR/zshrc"
 DEST_ZSHRC="$HOME/.zshrc"
 LOCAL_ZSHRC="$HOME/.zshrc.local"
+SECRETS_ENV="$HOME/.secrets.env"
 ZSHRC_CONFIG_DIR="$HOME/.zshrc-config"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 OMZ_TEMPLATE="${ZSH:-$HOME/.oh-my-zsh}/templates/zshrc.zsh-template"
@@ -148,6 +149,22 @@ if [[ ! -e "$LOCAL_ZSHRC" ]]; then
   info "Creating empty ~/.zshrc.local"
   touch "$LOCAL_ZSHRC"
 fi
+
+# ---------------------------------------------------------------------------
+# Secrets file
+#
+# ~/.secrets.env holds credentials (tokens, passwords) as plain `export` lines.
+# Only the file's existence and mode are managed here: it is created empty if
+# missing and never written to or synced afterwards, so whatever you put in it
+# stays on this machine. It is sourced by the installed ~/.zshrc and, via
+# BASH_ENV in claude-settings.json, by Claude Code's Bash tool. Keep it POSIX sh
+# (plain `export NAME=value`), since both bash and zsh read it.
+# ---------------------------------------------------------------------------
+if [[ ! -e "$SECRETS_ENV" ]]; then
+  info "Creating empty $SECRETS_ENV"
+  (umask 077; touch "$SECRETS_ENV")
+fi
+chmod 600 "$SECRETS_ENV"
 
 # ---------------------------------------------------------------------------
 # Install this repo's zshrc
@@ -410,7 +427,19 @@ if command -v jq &>/dev/null; then
   info "Merging Claude Code settings into $CLAUDE_SETTINGS"
   mkdir -p "$(dirname "$CLAUDE_SETTINGS")"
 
-  LAYERS=("$SCRIPT_DIR/claude-settings.json")
+  # Claude Code's settings `env` block doesn't expand variables, and the tracked
+  # file can't hardcode a home directory, so values there are written with a
+  # literal $HOME that is expanded here -- in the tracked layer only, so a
+  # "$HOME" in the user's own settings or hooks is never touched.
+  RENDERED_DEFAULTS="$(mktemp)"
+  trap 'rm -f "$RENDERED_DEFAULTS"' EXIT
+  jq --arg home "$HOME" '
+    if .env then
+      .env |= with_entries(.value |= if type == "string" then gsub("\\$HOME"; $home) else . end)
+    else . end
+  ' "$SCRIPT_DIR/claude-settings.json" > "$RENDERED_DEFAULTS"
+
+  LAYERS=("$RENDERED_DEFAULTS")
   if [[ -f "$CLAUDE_SETTINGS" ]]; then
     LAYERS=("$CLAUDE_SETTINGS" "${LAYERS[@]}")
   fi

@@ -74,6 +74,12 @@ if [[ -d "$HOME/.zshrc-config" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
+# Secrets (credentials only; created empty by install.sh, contents never tracked)
+# Also loaded into Claude Code's Bash tool via BASH_ENV, so keep it POSIX sh.
+# ---------------------------------------------------------------------------
+[[ -f "$HOME/.secrets.env" ]] && source "$HOME/.secrets.env"
+
+# ---------------------------------------------------------------------------
 # Local overrides (not tracked in dotfiles repo)
 # ---------------------------------------------------------------------------
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
